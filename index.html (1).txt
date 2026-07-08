@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pixel Brain Memory</title>
+<style>
+body {font-family:'Courier New',monospace;background:linear-gradient(#87CEEB,#E0F6FF);color:#222;text-align:center;margin:0;padding:20px;}
+h1,h2 {text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff;}
+.card {width:220px;height:220px;background:#fff;margin:20px auto;border:6px solid #444;box-shadow:0 0 20px rgba(0,0,255,0.5);display:flex;align-items:center;justify-content:center;font-size:48px;cursor:pointer;}
+button {background:#ff69b4;color:white;border:4px solid #000;padding:12px 24px;font-size:18px;margin:8px;cursor:pointer;}
+input {padding:10px;font-size:18px;border:4px solid #000;}
+</style>
+</head>
+<body>
+<div id="menu">
+<h1>☁️ Pixel Brain Memory ☁️</h1>
+<button onclick="showPractice()">Practice Mode</button>
+<button onclick="showSequence()">Sequence Game</button>
+<button onclick="showMap()">Word Map</button>
+</div>
+
+<div id="practice" style="display:none">
+<h2>Practice Mode</h2>
+<div id="pcard" class="card" onclick="pflip()">Click Flip</div>
+<input id="panswer" placeholder="Recall number" />
+<button onclick="psubmit()">Submit</button>
+<p>Score: <span id="pscore">0</span></p>
+<button onclick="goHome()">Home</button>
+</div>
+
+<div id="sequence" style="display:none">
+<h2>Sequence Recall</h2>
+<button onclick="startSequence()">Start New</button>
+<div id="scard" class="card" onclick="toggleNumber()">Click to Show/Hide</div>
+<input id="sanswer" placeholder="Full sequence" style="width:300px;" />
+<button onclick="checkSequence()">Check</button>
+<p>Length: <span id="slen">0</span> | Highscore: <span id="highscore">0</span></p>
+<button onclick="goHome()">Home</button>
+</div>
+
+<div id="map" style="display:none">
+<h2>Word Map</h2>
+<input id="newpair" placeholder="Pair e.g. 14" size="6" />
+<input id="newword" placeholder="Word" />
+<button onclick="addNewMapping()">Add</button>
+<div id="mappingsList"></div>
+<button onclick="goHome()">Home</button>
+</div>
+
+<script>
+let mappings = {11:"legs",12:"Nicky",13:"birthday",16:"Luka",17:"Masi",18:"Nardine",21:"savage",22:"tutu",23:"tree",24:"day",25:"quarter",26:"tricks",27:"lucky",28:"UncleJuan",29:"twine",34:"Before",56:"Fix",67:"children",81:"nun",83:"ate three"};
+let currentWord = "", pscore = 0, sequence = [], currLength = 0, highscore = 0;
+
+function addNewMapping() {
+const pair = document.getElementById("newpair").value.trim();
+const word = document.getElementById("newword").value.trim();
+if (pair && word) mappings[pair] = word;
+updateMap();
+}
+
+function updateMap() {
+let html = "";
+for (let k in mappings) html += `${k}: ${mappings[k]}<br>`;
+document.getElementById("mappingsList").innerHTML = html;
+}
+
+function goHome() {
+document.getElementById("menu").style.display = "block";
+["practice","sequence","map"].forEach(id => document.getElementById(id).style.display = "none");
+}
+
+function showPractice() {
+document.getElementById("menu").style.display = "none";
+document.getElementById("practice").style.display = "block";
+pscore = 0;
+document.getElementById("pscore").innerHTML = 0;
+pnext();
+}
+
+function pflip() {
+const keys = Object.keys(mappings);
+const pair = keys[Math.floor(Math.random()*keys.length)];
+currentWord = mappings[pair];
+document.getElementById("pcard").innerHTML = currentWord;
+}
+
+function psubmit() {
+const ans = document.getElementById("panswer").value.trim();
+if (ans === Object.keys(mappings).find(k => mappings[k] === currentWord)) pscore++;
+document.getElementById("pscore").innerHTML = pscore;
+pnext();
+}
+
+function pnext() {
+document.getElementById("pcard").innerHTML = "Click Flip";
+document.getElementById("panswer").value = "";
+}
+
+function showSequence() {
+document.getElementById("menu").style.display = "none";
+document.getElementById("sequence").style.display = "block";
+startSequence();
+}
+
+function startSequence() {
+sequence = [];
+currLength = 0;
+document.getElementById("slen").innerHTML = 0;
+document.getElementById("scard").innerHTML = "Click to Show/Hide";
+}
+
+function toggleNumber() {
+if (document.getElementById("scard").innerHTML.includes("Click")) {
+const keys = Object.keys(mappings);
+const pair = keys[Math.floor(Math.random()*keys.length)];
+sequence.push(pair);
+currLength = sequence.length;
+document.getElementById("scard").innerHTML = pair;
+document.getElementById("slen").innerHTML = currLength;
+} else {
+document.getElementById("scard").innerHTML = "Click to Show/Hide";
+}
+}
+
+function checkSequence() {
+const ans = document.getElementById("sanswer").value.trim();
+const correct = sequence.join("");
+if (ans === correct) {
+if (currLength > highscore) {
+highscore = currLength;
+document.getElementById("highscore").innerHTML = highscore;
+alert(`New Highscore! ${highscore}`);
+} else {
+alert(`Correct! Length: ${currLength}`);
+}
+} else {
+alert(`Wrong. Correct: ${correct}`);
+}
+startSequence();
+}
+
+function showMap() {
+document.getElementById("menu").style.display = "none";
+document.getElementById("map").style.display = "block";
+updateMap();
+}
+
+updateMap();
+document.getElementById("highscore").innerHTML = highscore;
+</script>
+</body>
+</html>
